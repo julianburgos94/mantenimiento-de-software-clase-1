@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mantenimiento de Software - Norma 220501097</title>
+    <!-- Fuente Poppins de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- ========================================== -->
+    <!-- ESTILOS CSS (Equivalente a css/style.css)  -->
+    <!-- ========================================== -->
+    <style>
+        /* --- VARIABLES Y RESET --- */
+        :root {
+            --primary: #0B3C5D;
+            --secondary: #328CC1;
+            --bg-color: #f4f7f6;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --correct: #28a745;
+            --incorrect: #dc3545;
+            --warning: #ffc107;
+            --gray-light: #e9ecef;
+            --gray-dark: #6c757d;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* Tema Oscuro */
+        .dark-mode {
+            --primary: #1a4a6e;
+            --secondary: #4aa3d6;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --gray-light: #2d2d2d;
+            --gray-dark: #a0a0a0;
+            --shadow: 0 4px 6px rgba(0,0,0,0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- UTILIDADES --- */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 1rem; } .mt-2 { margin-top: 2rem; }
+        .mb-1 { margin-bottom: 1rem; } .mb-2 { margin-bottom: 2rem; }
+        .text-correct { color: var(--correct); font-weight: bold; }
+        .text-incorrect { color: var(--incorrect); font-weight: bold; }
+
+        /* --- BOTONES --- */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            outline: none;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: #082d47; transform: translateY(-2px); }
+        .btn-secondary { background-color: var(--secondary); color: white; }
+        .btn-secondary:hover { background-color: #2772a0; }
+        .btn-success { background-color: var(--correct); color: white; }
+        .btn-success:hover { background-color: #218838; }
+        .btn-outline { background-color: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .dark-mode .btn-outline { border-color: var(--secondary); color: var(--secondary); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* --- HEADER Y NAVEGACIÓN --- */
+        header {
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .timer-container {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .dark-mode .timer-container { color: var(--secondary); }
+        
+        .progress-wrapper {
+            flex-grow: 1;
+            max-width: 400px;
+            margin: 0 20px;
+            text-align: center;
+        }
+        .progress-text { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+        .progress-bar-bg {
+            background-color: var(--gray-light);
+            border-radius: 10px;
+            height: 12px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            background-color: var(--secondary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .controls { display: flex; gap: 10px; }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        main {
+            flex-grow: 1;
+            padding: 2rem 1rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .screen {
+            animation: fadeIn 0.5s ease-in-out;
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- FORMULARIOS Y TARJETAS --- */
+        .form-group { margin-bottom: 1.5rem; text-align: left; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+        }
+        input:focus, select:focus { border-color: var(--secondary); outline: none; }
+
+        /* Layout Grid */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+
+        .card {
+            background-color: var(--bg-color);
+            border: 1px solid var(--gray-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+        /* --- ESTILOS ESPECÍFICOS DE ACTIVIDADES --- */
+        /* Tabla Act 1 */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 12px; border-bottom: 1px solid var(--gray-light); text-align: left; }
+        th { background-color: var(--primary); color: white; }
+        
+        /* Quiz y Opciones */
+        .option-btn {
+            display: block; width: 100%; text-align: left; margin-bottom: 10px;
+            background-color: var(--bg-color); color: var(--text-color);
+            border: 2px solid var(--gray-light); padding: 15px; border-radius: 8px;
+            cursor: pointer; transition: var(--transition); font-weight: 500; font-size: 1rem;
+        }
+        .option-btn:hover { border-color: var(--secondary); }
+        .option-btn.correct { background-color: var(--correct); color: white; border-color: var(--correct); }
+        .option-btn.incorrect { background-color: var(--incorrect); color: white; border-color: var(--incorrect); }
+        .option-btn:disabled { cursor: default; pointer-events: none; }
+
+        /* Mapa Mental (Drag & Drop táctil amigable) */
+        .mindmap-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .drop-zone {
+            border: 2px dashed var(--secondary); border-radius: 10px; padding: 20px;
+            min-height: 150px; width: 200px; text-align: center; background-color: rgba(50, 140, 193, 0.05);
+        }
+        .draggable-item {
+            background-color: var(--primary); color: white; padding: 10px 15px;
+            border-radius: 20px; cursor: pointer; margin: 5px; display: inline-block;
+            box-shadow: var(--shadow); user-select: none;
+        }
+        .draggable-item.selected { border: 3px solid var(--warning); transform: scale(1.1); }
+        .items-pool { padding: 20px; border: 1px solid var(--gray-light); border-radius: 8px; margin-bottom: 20px; text-align: center;}
+
+        /* Bingo */
+        .bingo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 400px; margin: 0 auto; }
+        .bingo-cell {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+            background-color: var(--bg-color); border: 2px solid var(--primary); border-radius: 8px;
+            cursor: pointer; font-size: 0.9rem; font-weight: 600; padding: 5px; transition: var(--transition);
+        }
+        .bingo-cell.marked { background-color: var(--correct); color: white; border-color: var(--correct); transform: scale(0.95); }
+
+        /* Resultados y Gráfica */
+        .chart-container {
+            width: 150px; height: 150px; border-radius: 50%;
+            background: conic-gradient(var(--correct) 0% 0%, var(--incorrect) 0% 100%);
+            margin: 20px auto; display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+        .chart-inner {
+            width: 120px; height: 120px; border-radius: 50%;
+            background-color: var(--card-bg); display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-weight: bold;
+        }
+
+        /* --- CERTIFICADO Y PRINT --- */
+        #certificado-vista { display: none; }
+        
+        @media print {
+            body * { visibility: hidden; }
+            header, .controls { display: none !important; }
+            #certificado-vista, #certificado-vista * { visibility: visible; }
+            #certificado-vista {
+                display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100vh;
+                padding: 40px; text-align: center; border: 10px solid var(--primary);
+                background-color: white; color: black; box-sizing: border-box;
+            }
+            .cert-title { font-size: 3rem; color: var(--primary); margin-bottom: 20px; }
+            .cert-text { font-size: 1.5rem; margin-bottom: 15px; }
+            .cert-name { font-size: 2.5rem; font-weight: bold; text-decoration: underline; margin-bottom: 20px; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            header { flex-direction: column; text-align: center; }
+            .progress-wrapper { margin: 10px 0; width: 100%; }
+            .bingo-grid { grid-template-columns: repeat(2, 1fr); }
+            table, thead, tbody, th, td, tr { display: block; }
+            th { position: absolute; top: -9999px; left: -9999px; }
+            td { border: none; border-bottom: 1px solid var(--gray-light); position: relative; padding-left: 50%; }
+            td:before { position: absolute; top: 12px; left: 6px; width: 45%; padding-right: 10px; white-space: nowrap; font-weight: bold; content: attr(data-label); }
+        }
+
+        /* Confetti Canvas */
+        #confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+    </style>
+</head>
+<body>
+    <canvas id="confetti" class="hidden"></canvas>
+
+    <!-- HEADER (Visible tras Bienvenida) -->
+    <header id="main-header" class="hidden">
+        <div class="timer-container">
+            ⏱️ <span id="timer-display">00:00:00</span>
+        </div>
+        
+        <div class="progress-wrapper">
+            <div class="progress-text">
+                Actividad <span id="current-act-num">1</span> de 10 - <span id="progress-percent">0</span>%
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-outline" id="btn-pause" onclick="app.togglePause()">⏸️ Pausar</button>
+            <button class="btn btn-outline" onclick="app.toggleDarkMode()">🌙 Tema</button>
+        </div>
+    </header>
+
+    <main id="app-content">
+        <!-- ================= PANTALLA BIENVENIDA ================= -->
+        <section id="screen-welcome" class="screen">
+            <div class="text-center">
+                <!-- Se usa un emoji grande ante la falta de assets locales de imagen -->
+                <div style="font-size: 5rem; margin-bottom: 10px;">💻</div>
+                <h1 style="color: var(--primary); font-size: 2.2rem; margin-bottom: 5px;">Mantenimiento de Software</h1>
+                <h3 style="color: var(--gray-dark); margin-bottom: 15px;">Norma 220501097</h3>
+                <h2 style="color: var(--secondary); margin-bottom: 30px;">Actividades Interactivas</h2>
+            </div>
+
+            <div style="max-width: 400px; margin: 0 auto;">
+                <div class="form-group">
+                    <label for="student-name">Nombre del estudiante</label>
+                    <input type="text" id="student-name" placeholder="Ej. Juan Pérez" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-group">Grupo</label>
+                    <input type="text" id="student-group" placeholder="Ej. Técnico Mañana" required>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="app.startApp()">Comenzar Misión 🚀</button>
+                <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="app.loadProgress()">Cargar Progreso Guardado 💾</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 1 ================= -->
+        <section id="screen-act1" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 1: Detective del Software 🔍</h2>
+            <p class="text-center mb-2">Clasifica cada elemento tecnológico en su categoría correcta.</p>
+            <div style="overflow-x:auto;">
+                <table id="act1-table">
+                    <thead>
+                        <tr>
+                            <th>Elemento / Software</th>
+                            <th>Categoría</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="act1-body">
+                        <!-- Generado por JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center mt-2">
+                <button class="btn btn-primary" onclick="app.checkAct1()">Validar y Continuar</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 2 ================= -->
+        <section id="screen-act2" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 2: Encuentra el Riesgo ⚠️</h2>
+            <p class="text-center mb-2">Evalúa el nivel de riesgo de los siguientes escenarios encontrados en un equipo.</p>
+            <div id="act2-container" class="grid-3">
+                <!-- Generado por JS -->
+            </div>
+            <div class="text-center mt-2">
+                <button class="btn btn-primary" onclick="app.checkAct2()">Validar y Continuar</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 3 ================= -->
+        <section id="screen-act3" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 3: Diagnóstico Técnico 🩺</h2>
+            <div class="card mb-2" style="text-align: left; background-color: rgba(50, 140, 193, 0.1);">
+                <p><strong>Caso de estudio:</strong> El computador del área de contabilidad tarda 15 minutos en iniciar. Al revisar, notas que la partición C: tiene solo 500 MB libres. El antivirus indica que su licencia venció hace 3 meses y el navegador Google Chrome se bloquea constantemente (No Responde).</p>
+            </div>
+            
+            <div class="form-group">
+                <label>1. ¿Qué tipo de mantenimiento aplica principalmente en este estado?</label>
+                <select id="act3-q1">
+                    <option value="">Seleccione...</option>
+                    <option value="preventivo">Preventivo</option>
+                    <option value="correctivo">Correctivo</option>
+                    <option value="predictivo">Predictivo</option>
+                </select>
+            </div>
+            
+            <div class="form-group mt-2">
+                <label>2. ¿Qué acciones realizarías? (Selecciona las correctas)</label>
+                <div><label><input type="checkbox" class="act3-cb" value="1"> Liberar espacio en disco y borrar temporales.</label></div>
+                <div><label><input type="checkbox" class="act3-cb" value="bad"> Formatear inmediatamente sin preguntar por backups.</label></div>
+                <div><label><input type="checkbox" class="act3-cb" value="1"> Actualizar o cambiar el antivirus.</label></div>
+                <div><label><input type="checkbox" class="act3-cb" value="bad"> Instalar más programas para que vaya más rápido.</label></div>
+                <div><label><input type="checkbox" class="act3-cb" value="1"> Revisar extensiones o reinstalar Chrome.</label></div>
+            </div>
+
+            <div class="text-center mt-2">
+                <button class="btn btn-primary" onclick="app.checkAct3()">Evaluar Diagnóstico</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 4 ================= -->
+        <section id="screen-act4" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 4: Quiz de Conocimientos 🧠</h2>
+            <p class="text-center mb-2">Pregunta <span id="act4-current">1</span> de <span id="act4-total">20</span></p>
+            
+            <div class="card mb-2">
+                <h3 id="act4-question" class="mb-2">Cargando pregunta...</h3>
+                <div id="act4-options">
+                    <!-- Opciones generadas por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 5 ================= -->
+        <section id="screen-act5" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 5: ¿Preventivo o Correctivo? ⚖️</h2>
+            <p class="text-center mb-2">Clasifica la acción mostrada rápidamente (Ejercicio <span id="act5-current">1</span> de 20)</p>
+            
+            <div class="card mb-2 text-center" style="padding: 40px;">
+                <h2 id="act5-action" style="color: var(--primary);">Cargando...</h2>
+            </div>
+            
+            <div class="grid-2">
+                <button class="btn btn-secondary" style="font-size: 1.2rem; padding: 20px;" onclick="app.answerAct5('preventivo')">Mantenimiento PREVENTIVO</button>
+                <button class="btn btn-warning" style="background-color: var(--warning); border: none; font-size: 1.2rem; padding: 20px; font-weight:bold; color: #333;" onclick="app.answerAct5('correctivo')">Mantenimiento CORRECTIVO</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 6 ================= -->
+        <section id="screen-act6" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 6: Inspección del Computador 📋</h2>
+            <p class="text-center mb-2">Simula el llenado de una lista de chequeo de ingreso de equipo.</p>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>¿Sistema Operativo Instalado?</label>
+                    <select id="act6-so">
+                        <option>Windows 10</option><option>Windows 11</option><option>Linux</option><option>Ninguno</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>¿Tiene Antivirus?</label>
+                    <select id="act6-av"><option>Sí</option><option>No</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Nombre del Antivirus (Si aplica)</label>
+                    <input type="text" id="act6-avname" placeholder="Ej. Windows Defender">
+                </div>
+                <div class="form-group">
+                    <label>¿Tiene Paquete Office?</label>
+                    <select id="act6-office"><option>Sí</option><option>No</option></select>
+                </div>
+                <div class="form-group">
+                    <label>¿Tiene Navegador Chrome?</label>
+                    <select id="act6-chrome"><option>Sí</option><option>No</option></select>
+                </div>
+                <div class="form-group">
+                    <label>¿Sistema operativo actualizado?</label>
+                    <select id="act6-upd"><option>Sí</option><option>No</option></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Espacio libre en Disco C: (Aproximado)</label>
+                <input type="text" id="act6-space" placeholder="Ej. 120 GB">
+            </div>
+            <div class="form-group">
+                <label>Observaciones de software</label>
+                <textarea id="act6-obs" rows="3" placeholder="Ej. Equipo presenta lentitud al abrir aplicaciones..."></textarea>
+            </div>
+            
+            <div class="text-center mt-2">
+                <button class="btn btn-primary" onclick="app.checkAct6()">Guardar Inspección y Continuar</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 7 ================= -->
+        <section id="screen-act7" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 7: Simulación de Atención 💬</h2>
+            <div class="card mb-2" style="background-color: var(--primary); color: white;">
+                <h3>Cliente: "Mi computador está muy lento desde ayer."</h3>
+            </div>
+            <p class="mb-1">Selecciona <strong>todas</strong> las preguntas correctas y profesionales que deberías hacerle al usuario para el diagnóstico:</p>
+            
+            <div id="act7-options" class="form-group">
+                <!-- Generado por JS -->
+            </div>
+            
+            <div class="text-center mt-2">
+                <button class="btn btn-primary" onclick="app.checkAct7()">Validar Interacción</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 8 ================= -->
+        <section id="screen-act8" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 8: Mapa Mental 🧩</h2>
+            <p class="text-center mb-2">Toca un elemento y luego toca el cuadro donde pertenece.</p>
+            
+            <div class="items-pool" id="act8-pool">
+                <!-- Generado por JS -->
+            </div>
+
+            <div class="mindmap-container">
+                <div class="drop-zone" onclick="app.handleDrop(event, 'so')">
+                    <h3>Sistemas Operativos</h3>
+                    <div id="zone-so"></div>
+                </div>
+                <div class="drop-zone" onclick="app.handleDrop(event, 'app')">
+                    <h3>Aplicaciones</h3>
+                    <div id="zone-app"></div>
+                </div>
+                <div class="drop-zone" onclick="app.handleDrop(event, 'firm')">
+                    <h3>Firmware</h3>
+                    <div id="zone-firm"></div>
+                </div>
+                <div class="drop-zone" onclick="app.handleDrop(event, 'driver')">
+                    <h3>Controladores / Drivers</h3>
+                    <div id="zone-driver"></div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-2">
+                <button class="btn btn-primary" onclick="app.checkAct8()">Validar Mapa Mental</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 9 ================= -->
+        <section id="screen-act9" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 9: Bingo Tecnológico 🎰</h2>
+            <p class="text-center mb-2">El instructor dirá definiciones. Si tienes el concepto en tu cartón, haz clic para marcarlo. Necesitas marcar al menos 3 para avanzar.</p>
+            
+            <div class="bingo-grid" id="act9-grid">
+                <!-- Generado por JS -->
+            </div>
+            
+            <div class="text-center mt-2">
+                <p>Aciertos marcados: <span id="act9-score">0</span> / 9</p>
+                <button class="btn btn-primary mt-1" id="btn-act9-next" onclick="app.checkAct9()" disabled>Revisar y Continuar</button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVIDAD 10 ================= -->
+        <section id="screen-act10" class="screen hidden">
+            <h2 class="text-center mb-1">Actividad 10: Reto Final Empresarial 🏢</h2>
+            
+            <div class="card mb-2" style="border-left: 5px solid var(--incorrect); text-align: left;">
+                <h3>Reporte de Incidente - Empresa 'TechSolutions SAS'</h3>
+                <p>Auditoría revela: Computadores extremadamente lentos, sin antivirus corporativo activo, Windows 10 con actualizaciones pausadas hace 1 año, drivers de red antiguos causando desconexiones y usuarios guardando archivos solo en el escritorio (sin copias de seguridad).</p>
+            </div>
+
+            <div class="form-group">
+                <label>1. ¿Qué riesgos críticos identifica? (Seleccione 3)</label>
+                <div><label><input type="checkbox" class="act10-r1" value="1"> Pérdida total de información por fallo de disco.</label></div>
+                <div><label><input type="checkbox" class="act10-r1" value="bad"> Que el computador pese mucho físicamente.</label></div>
+                <div><label><input type="checkbox" class="act10-r1" value="1"> Infección por Ransomware/Malware.</label></div>
+                <div><label><input type="checkbox" class="act10-r1" value="bad"> El teclado se puede ensuciar.</label></div>
+                <div><label><input type="checkbox" class="act10-r1" value="1"> Vulnerabilidades de seguridad explotables por no actualizar.</label></div>
+            </div>
+
+            <div class="form-group">
+                <label>2. ¿Qué haría PRIMERO al iniciar la intervención?</label>
+                <select id="act10-r2">
+                    <option value="">Seleccione...</option>
+                    <option value="av">Instalar el antivirus</option>
+                    <option value="upd">Actualizar Windows</option>
+                    <option value="bkp">Realizar una Copia de Seguridad (Backup) de los datos</option>
+                    <option value="fmt">Formatear todo</option>
+                </select>
+            </div>
+
+            <div class="text-center mt-2">
+                <button class="btn btn-success" style="font-size: 1.2rem; padding: 15px 30px;" onclick="app.finishMission()">Terminar Misión Final 🏆</button>
+            </div>
+        </section>
+
+        <!-- ================= PANTALLA RESULTADOS ================= -->
+        <section id="screen-results" class="screen hidden text-center">
+            <h1 style="color: var(--primary); font-size: 2.5rem; margin-bottom: 10px;">¡Misión Completada! 🎉</h1>
+            <h3 id="res-name" class="mb-2">Estudiante</h3>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Puntaje Final</h3>
+                    <div class="chart-container" id="res-chart">
+                        <div class="chart-inner" id="res-percent">0%</div>
+                    </div>
+                    <h2 id="res-note" style="color: var(--primary); margin: 10px 0;">Nota: 0.0 / 5.0</h2>
+                    <h3 id="res-status" style="padding: 5px; border-radius: 5px;">Estado</h3>
+                </div>
+                
+                <div class="card" style="text-align: left; display: flex; flex-direction: column; justify-content: center;">
+                    <p style="font-size: 1.2rem; margin-bottom: 10px;">⏱️ Tiempo Total: <strong id="res-time">00:00:00</strong></p>
+                    <p style="font-size: 1.2rem; margin-bottom: 10px; color: var(--correct);">✅ Correctas: <strong id="res-correct">0</strong></p>
+                    <p style="font-size: 1.2rem; margin-bottom: 10px; color: var(--incorrect);">❌ Incorrectas: <strong id="res-incorrect">0</strong></p>
+                    <p style="font-size: 1.2rem; margin-bottom: 10px;">📊 Total Evaluadas: <strong id="res-total">0</strong></p>
+                </div>
+            </div>
+
+            <div class="mt-2" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-success" style="font-size: 1.2rem; display: flex; align-items: center; gap: 10px;" onclick="app.sendWhatsApp()">
+                    📱 Enviar resultados al instructor
+                </button>
+                <button class="btn btn-secondary" onclick="app.printCertificate()">📄 Descargar Certificado PDF</button>
+                <button class="btn btn-outline" onclick="app.resetApp()">🔄 Reiniciar Todo</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Vista para imprimir Certificado -->
+    <div id="certificado-vista">
+        <div style="border: 2px solid var(--secondary); padding: 40px; height: 100%; border-radius: 15px;">
+            <h1 class="cert-title">Certificado de Finalización</h1>
+            <p class="cert-text">Se otorga el presente certificado a:</p>
+            <h2 class="cert-name" id="cert-name-display">Nombre Estudiante</h2>
+            <p class="cert-text">Por haber completado exitosamente las actividades interactivas de:</p>
+            <h3 style="font-size: 1.8rem; margin: 20px 0;">Mantenimiento de Software - Norma 220501097</h3>
+            <p style="font-size: 1.2rem; margin-top: 30px;">
+                <strong>Nota Obtenida:</strong> <span id="cert-note">0.0</span>/5.0 (<span id="cert-percent">0</span>%)<br>
+                <strong>Calificación:</strong> <span id="cert-status">Estado</span><br>
+                <strong>Tiempo invertido:</strong> <span id="cert-time">00:00:00</span><br>
+                <strong>Fecha:</strong> <span id="cert-date">Fecha</span>
+            </p>
+            <div style="margin-top: 60px; border-top: 1px solid black; width: 300px; margin-left: auto; margin-right: auto; padding-top: 10px;">
+                Firma Instructor / Sistema
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SCRIPT JS (Equivalente a los archivos JS)  -->
+    <!-- ========================================== -->
+    <script>
+        // --- DATA DE PREGUNTAS Y ACTIVIDADES (preguntas.js) ---
+        const DATA = {
+            act1: [
+                { name: 'Windows 11', type: 'so' }, { name: 'Google Chrome', type: 'app' },
+                { name: 'BIOS', type: 'firm' }, { name: 'NVIDIA Driver', type: 'drv' },
+                { name: 'Microsoft Word', type: 'app' }, { name: 'UEFI', type: 'firm' }
+            ],
+            act2: [
+                { caso: 'El antivirus lleva 1 año sin actualizar.', ans: 'alto' },
+                { caso: 'Disco C: al 98% de capacidad.', ans: 'alto' },
+                { caso: 'Papelera de reciclaje llena.', ans: 'bajo' },
+                { caso: 'Programa desconocido pidiendo permisos de red.', ans: 'alto' },
+                { caso: 'No existen copias de seguridad de contabilidad.', ans: 'alto' }
+            ],
+            act4_quiz: [
+                { q: '¿Qué es el Software?', options: ['Parte física del PC', 'Programas e instrucciones', 'El disco duro', 'Un cable de red'], a: 1 },
+                { q: '¿Cuál es la función principal del Sistema Operativo?', options: ['Crear documentos', 'Proteger contra virus', 'Administrar recursos de hardware y software', 'Navegar por internet'], a: 2 },
+                { q: '¿Qué es un controlador (Driver)?', options: ['Un virus', 'Software que permite al SO comunicarse con el hardware', 'Un navegador web', 'El botón de encendido'], a: 1 },
+                { q: '¿Qué tipo de software es la BIOS/UEFI?', options: ['Aplicación', 'Sistema Operativo', 'Firmware', 'Malware'], a: 2 },
+                { q: 'Según la Ley 1581 en Colombia (Habeas Data), ¿qué se debe garantizar?', options: ['Internet gratis', 'Protección de datos personales del usuario', 'Software sin licencias', 'Garantía del hardware por 5 años'], a: 1 },
+                { q: '¿Qué herramienta nativa de Windows permite ver los programas que se inician con el equipo?', options: ['Panel de Control', 'Administrador de Tareas', 'Paint', 'Explorador de archivos'], a: 1 },
+                { q: '¿Qué es un Backup?', options: ['Una copia de seguridad de la información', 'Un programa para acelerar el PC', 'Un tipo de virus', 'Actualización de Windows'], a: 0 },
+                { q: '¿Cuál de estos NO es un Sistema Operativo?', options: ['Linux', 'Windows 10', 'Microsoft Office', 'macOS'], a: 2 },
+                { q: 'El mantenimiento que se realiza para PREVENIR fallos a futuro es:', options: ['Correctivo', 'Preventivo', 'Adaptativo', 'Perfectivo'], a: 1 },
+                { q: 'El mantenimiento que repara un fallo que YA ocurrió es:', options: ['Correctivo', 'Preventivo', 'Predictivo', 'Evolutivo'], a: 0 },
+                { q: '¿Qué significa desfragmentar un disco duro (HDD)?', options: ['Romper el disco', 'Borrar virus', 'Reorganizar los datos para lectura más rápida', 'Instalar Windows'], a: 2 },
+                { q: '¿Cuál es un software de compresión de archivos?', options: ['VLC', 'WinRAR / 7-Zip', 'Google Chrome', 'Notepad'], a: 1 },
+                { q: 'Un usuario olvidó su contraseña de Windows. ¿Qué es ético hacer?', options: ['Revisar sus archivos privados al desbloquear', 'Cobrarle el triple', 'Restablecer el acceso garantizando la privacidad de sus datos', 'Borrarle todo'], a: 2 },
+                { q: '¿Para qué sirve el comando "sfc /scannow" en Windows?', options: ['Para apagar el PC', 'Para formatear el disco', 'Para buscar y reparar archivos del sistema dañados', 'Para instalar juegos'], a: 2 },
+                { q: '¿Qué es Malware?', options: ['Software malicioso diseñado para causar daño', 'Software gratuito', 'Un sistema operativo chino', 'Un antivirus'], a: 0 },
+                { q: '¿Qué tecla se usa comúnmente para entrar a la BIOS/UEFI al encender?', options: ['Espacio', 'F2 o DEL (Supr)', 'Enter', 'Alt + F4'], a: 1 },
+                { q: 'Si un equipo no da video, y hace pitidos, el problema probable es:', options: ['El mouse no sirve', 'Windows se desinstaló', 'Fallo de hardware (Ej. Memoria RAM)', 'Falta de internet'], a: 2 },
+                { q: '¿Qué extensión pertenece a un archivo ejecutable en Windows?', options: ['.txt', '.jpg', '.exe', '.mp3'], a: 2 },
+                { q: '¿Cuál es el propósito del Firewall?', options: ['Apagar incendios', 'Bloquear accesos de red no autorizados', 'Limpiar la pantalla', 'Dar más resolución'], a: 1 },
+                { q: '¿Qué herramienta libera espacio en disco en Windows?', options: ['Liberador de espacio en disco (cleanmgr)', 'Calculadora', 'Bloc de notas', 'Administrador de dispositivos'], a: 0 }
+            ],
+            act5_tasks: [
+                { text: 'Actualizar Windows', type: 'preventivo' }, { text: 'Cambiar fuente de poder quemada', type: 'correctivo' },
+                { text: 'Limpiar archivos temporales', type: 'preventivo' }, { text: 'Eliminar virus (Ransomware)', type: 'correctivo' },
+                { text: 'Crear punto de restauración', type: 'preventivo' }, { text: 'Reinstalar Windows dañado', type: 'correctivo' },
+                { text: 'Desfragmentar disco duro HDD', type: 'preventivo' }, { text: 'Recuperar datos de disco dañado', type: 'correctivo' },
+                { text: 'Actualizar firmas del antivirus', type: 'preventivo' }, { text: 'Cambiar teclado con teclas rotas', type: 'correctivo' },
+                { text: 'Revisión de logs y eventos', type: 'preventivo' }, { text: 'Desbloquear cuenta de usuario', type: 'correctivo' },
+                { text: 'Renovar licencia de Office (vencida)', type: 'preventivo' }, { text: 'Reparar inicio de Windows', type: 'correctivo' },
+                { text: 'Programar copias de seguridad', type: 'preventivo' }, { text: 'Solucionar Pantalla Azul (BSOD)', type: 'correctivo' },
+                { text: 'Revisar estado de salud del disco (SMART)', type: 'preventivo' }, { text: 'Instalar driver de red faltante', type: 'correctivo' },
+                { text: 'Configurar Firewall', type: 'preventivo' }, { text: 'Desatascar papel en impresora', type: 'correctivo' }
+            ],
+            act7_questions: [
+                { t: '¿Desde cuándo nota la lentitud?', ok: true }, { t: '¿Usted descargó películas piratas?', ok: false },
+                { t: '¿Le apareció algún mensaje de error recientemente?', ok: true }, { t: '¿Qué programas usa cuando se pone lento?', ok: true },
+                { t: '¿Tiene el dinero para pagar ya?', ok: false }, { t: '¿Ha notado ruidos extraños en el equipo?', ok: true },
+                { t: '¿Alguien más usa este computador?', ok: true }, { t: '¿Por qué lo dañó?', ok: false },
+                { t: '¿Tiene información importante sin guardar (Backup)?', ok: true }, { t: '¿Me presta su contraseña de banco?', ok: false }
+            ],
+            act8_items: [
+                { id: 'i1', text: 'Windows 10', type: 'so' }, { id: 'i2', text: 'BIOS', type: 'firm' },
+                { id: 'i3', text: 'MS Word', type: 'app' }, { id: 'i4', text: 'Driver NVIDIA', type: 'driver' },
+                { id: 'i5', text: 'UEFI', type: 'firm' }, { id: 'i6', text: 'Linux Ubuntu', type: 'so' },
+                { id: 'i7', text: 'Google Chrome', type: 'app' }, { id: 'i8', text: 'Driver Impresora', type: 'driver' }
+            ],
+            act9_bingo: ['Malware', 'Driver', 'Backup', 'BIOS', 'Windows', 'Formateo', 'Antivirus', 'Preventivo', 'Correctivo']
+        };
+
+        // --- SISTEMA DE AUDIO NATIVO ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'correct') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'incorrect') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'win') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            }
+        }
+
+        // --- SISTEMA DE CONFETI ---
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let confettiActive = false;
+        
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        
+        function initConfetti() {
+            resizeCanvas(); canvas.classList.remove('hidden'); confettiActive = true; particles = [];
+            for(let i=0; i<150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5, h: Math.random() * 10 + 5,
+                    vx: Math.random() * 4 - 2, vy: Math.random() * 3 + 2,
+                    color: `hsl(${Math.random()*360}, 100%, 50%)`, rot: Math.random()*360, rotSpeed: Math.random()*10-5
+                });
+            }
+            animateConfetti();
+            setTimeout(() => { confettiActive = false; setTimeout(()=>canvas.classList.add('hidden'), 2000); }, 3000);
+        }
+
+        function animateConfetti() {
+            if(!confettiActive && particles.length === 0) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy; p.rot += p.rotSpeed;
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+                ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+                if(p.y > canvas.height) particles.splice(i, 1);
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // --- CLASE PRINCIPAL DE LA APLICACIÓN (app.js, timer.js, resultados.js combinados) ---
+        class App {
+            constructor() {
+                this.state = {
+                    name: '', group: '', currentAct: 0, 
+                    timeSeconds: 0, isPaused: false, darkMode: false,
+                    score: 0, totalQuestions: 0, correct: 0, incorrect: 0,
+                    act4Index: 0, act5Index: 0,
+                    act8Selected: null
+                };
+                this.timerInterval = null;
+                this.screens = ['welcome', 'act1', 'act2', 'act3', 'act4', 'act5', 'act6', 'act7', 'act8', 'act9', 'act10', 'results'];
+                this.initUI();
+            }
+
+            initUI() {
+                // Generar HTML dinámico inicial
+                this.renderAct1(); this.renderAct2(); this.renderAct7(); this.renderAct8(); this.renderAct9();
+            }
+
+            saveProgress() { localStorage.setItem('mantSoftwareData', JSON.stringify(this.state)); }
+            
+            loadProgress() {
+                const data = localStorage.getItem('mantSoftwareData');
+                if (data) {
+                    this.state = JSON.parse(data);
+                    document.getElementById('student-name').value = this.state.name;
+                    document.getElementById('student-group').value = this.state.group;
+                    if(this.state.darkMode) { document.body.classList.add('dark-mode'); }
+                    if(this.state.currentAct > 0) {
+                        this.startTimer();
+                        document.getElementById('main-header').classList.remove('hidden');
+                        this.showScreen(this.screens[this.state.currentAct]);
+                        this.updateProgressUI();
+                    }
+                } else { alert('No hay progreso guardado.'); }
+            }
+
+            toggleDarkMode() {
+                this.state.darkMode = !this.state.darkMode;
+                document.body.classList.toggle('dark-mode');
+                this.saveProgress();
+            }
+
+            startApp() {
+                const name = document.getElementById('student-name').value.trim();
+                const group = document.getElementById('student-group').value.trim();
+                if(!name || !group) return alert("Por favor ingresa nombre y grupo.");
+                this.state.name = name; this.state.group = group;
+                this.state.currentAct = 1; this.state.score = 0; this.state.correct = 0; this.state.incorrect = 0; this.state.totalQuestions = 0;
+                
+                // Reset de UIs específicas
+                this.state.act4Index = 0; this.state.act5Index = 0;
+                document.getElementById('main-header').classList.remove('hidden');
+                
+                this.startTimer();
+                this.showScreen('act1');
+                this.updateProgressUI();
+                this.saveProgress();
+                playSound('win'); // Sonido inicio
+            }
+
+            // --- NAVEGACIÓN Y ESTADO ---
+            showScreen(screenId) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+                document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+                window.scrollTo(0,0);
+            }
+
+            nextActivity() {
+                this.state.currentAct++;
+                this.saveProgress();
+                this.updateProgressUI();
+                if(this.state.currentAct < this.screens.length - 1) {
+                    this.showScreen(this.screens[this.state.currentAct]);
+                    if(this.screens[this.state.currentAct] === 'act4') this.renderAct4();
+                    if(this.screens[this.state.currentAct] === 'act5') this.renderAct5();
+                } else {
+                    this.finishApp();
+                }
+            }
+
+            updateProgressUI() {
+                const totalActs = 10;
+                let actNum = this.state.currentAct > totalActs ? totalActs : this.state.currentAct;
+                let percent = Math.floor((actNum / totalActs) * 100);
+                if(this.state.currentAct === 0) percent = 0;
+                
+                document.getElementById('current-act-num').innerText = actNum;
+                document.getElementById('progress-percent').innerText = percent;
+                document.getElementById('progress-fill').style.width = `${percent}%`;
+            }
+
+            addScore(isCorrect, isTracked = true) {
+                if(isTracked) this.state.totalQuestions++;
+                if(isCorrect) {
+                    this.state.correct++;
+                    playSound('correct');
+                } else {
+                    this.state.incorrect++;
+                    playSound('incorrect');
+                }
+            }
+
+            // --- TIMER ---
+            startTimer() {
+                if(this.timerInterval) clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    if(!this.state.isPaused) {
+                        this.state.timeSeconds++;
+                        this.updateTimerDisplay();
+                    }
+                }, 1000);
+            }
+            stopTimer() { clearInterval(this.timerInterval); }
+            togglePause() {
+                this.state.isPaused = !this.state.isPaused;
+                document.getElementById('btn-pause').innerText = this.state.isPaused ? '▶️ Reanudar' : '⏸️ Pausar';
+            }
+            updateTimerDisplay() {
+                const s = this.state.timeSeconds;
+                const h = Math.floor(s / 3600).toString().padStart(2, '0');
+                const m = Math.floor((s % 3600) / 60).toString().padStart(2, '0');
+                const sec = (s % 60).toString().padStart(2, '0');
+                document.getElementById('timer-display').innerText = `${h}:${m}:${sec}`;
+                return `${h}:${m}:${sec}`;
+            }
+
+            // --- RENDERIZADO Y LÓGICA DE ACTIVIDADES ---
+            
+            // Act 1: Detective
+            renderAct1() {
+                const tbody = document.getElementById('act1-body');
+                tbody.innerHTML = '';
+                DATA.act1.forEach((item, i) => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td data-label="Software"><strong>${item.name}</strong></td>
+                            <td data-label="Categoría">
+                                <select id="act1-sel-${i}">
+                                    <option value="">Selecciona...</option>
+                                    <option value="so">Sistema Operativo</option>
+                                    <option value="app">Aplicación</option>
+                                    <option value="firm">Firmware</option>
+                                    <option value="drv">Controlador/Driver</option>
+                                </select>
+                            </td>
+                            <td id="act1-res-${i}"></td>
+                        </tr>`;
+                });
+            }
+            checkAct1() {
+                let allCorrect = true;
+                DATA.act1.forEach((item, i) => {
+                    const val = document.getElementById(`act1-sel-${i}`).value;
+                    const resCell = document.getElementById(`act1-res-${i}`);
+                    if(val === item.type) {
+                        resCell.innerHTML = '<span class="text-correct">✔️ Correcto</span>';
+                        this.addScore(true);
+                    } else {
+                        resCell.innerHTML = '<span class="text-incorrect">❌ Incorrecto</span>';
+                        allCorrect = false;
+                        this.addScore(false);
+                    }
+                });
+                setTimeout(() => this.nextActivity(), 1500);
+            }
+
+            // Act 2: Riesgos
+            renderAct2() {
+                const container = document.getElementById('act2-container');
+                container.innerHTML = '';
+                DATA.act2.forEach((item, i) => {
+                    container.innerHTML += `
+                        <div class="card">
+                            <p class="mb-1">${item.caso}</p>
+                            <select id="act2-sel-${i}">
+                                <option value="">Nivel de Riesgo</option>
+                                <option value="bajo">Riesgo Bajo / Sin Riesgo</option>
+                                <option value="alto">Riesgo Alto</option>
+                            </select>
+                            <div id="act2-res-${i}" class="mt-1"></div>
+                        </div>`;
+                });
+            }
+            checkAct2() {
+                DATA.act2.forEach((item, i) => {
+                    const val = document.getElementById(`act2-sel-${i}`).value;
+                    const res = document.getElementById(`act2-res-${i}`);
+                    if(val === item.ans) {
+                        res.innerHTML = '<span class="text-correct">✔️</span>'; this.addScore(true);
+                    } else {
+                        res.innerHTML = '<span class="text-incorrect">❌</span>'; this.addScore(false);
+                    }
+                });
+                setTimeout(() => this.nextActivity(), 1500);
+            }
+
+            // Act 3: Diagnóstico
+            checkAct3() {
+                const q1 = document.getElementById('act3-q1').value;
+                if(q1 === 'correctivo') { this.addScore(true); } else { this.addScore(false); }
+                
+                const cbs = document.querySelectorAll('.act3-cb');
+                let cbScore = 0;
+                cbs.forEach(cb => {
+                    if(cb.checked && cb.value === "1") cbScore++;
+                    if(cb.checked && cb.value === "bad") cbScore--;
+                });
+                if(cbScore === 3) { this.addScore(true); this.addScore(true); } else { this.addScore(false); }
+                
+                this.nextActivity();
+            }
+
+            // Act 4: Quiz (1 a 1)
+            renderAct4() {
+                if(this.state.act4Index >= DATA.act4_quiz.length) {
+                    this.nextActivity(); return;
+                }
+                const qData = DATA.act4_quiz[this.state.act4Index];
+                document.getElementById('act4-current').innerText = this.state.act4Index + 1;
+                document.getElementById('act4-total').innerText = DATA.act4_quiz.length;
+                document.getElementById('act4-question').innerText = qData.q;
+                
+                const optsDiv = document.getElementById('act4-options');
+                optsDiv.innerHTML = '';
+                qData.options.forEach((opt, i) => {
+                    optsDiv.innerHTML += `<button class="option-btn" onclick="app.answerAct4(${i}, ${qData.a}, this)">${opt}</button>`;
+                });
+            }
+            answerAct4(selectedIdx, correctIdx, btnEl) {
+                const btns = document.querySelectorAll('#screen-act4 .option-btn');
+                btns.forEach(b => b.disabled = true);
+                
+                if(selectedIdx === correctIdx) {
+                    btnEl.classList.add('correct'); this.addScore(true);
+                } else {
+                    btnEl.classList.add('incorrect'); this.addScore(false);
+                    btns[correctIdx].classList.add('correct');
+                }
+                
+                setTimeout(() => {
+                    this.state.act4Index++;
+                    this.renderAct4();
+                }, 1000);
+            }
+
+            // Act 5: Prev/Corr Carrusel
+            renderAct5() {
+                if(this.state.act5Index >= DATA.act5_tasks.length) {
+                    this.nextActivity(); return;
+                }
+                document.getElementById('act5-current').innerText = this.state.act5Index + 1;
+                document.getElementById('act5-action').innerText = DATA.act5_tasks[this.state.act5Index].text;
+            }
+            answerAct5(ans) {
+                const correctAns = DATA.act5_tasks[this.state.act5Index].type;
+                if(ans === correctAns) { this.addScore(true); } else { this.addScore(false); }
+                this.state.act5Index++;
+                this.renderAct5();
+            }
+
+            // Act 6: Inspección (Solo participación)
+            checkAct6() {
+                this.addScore(true, false); // Puntos por completar
+                this.nextActivity();
+            }
+
+            // Act 7: Simulación Interacción
+            renderAct7() {
+                const container = document.getElementById('act7-options');
+                container.innerHTML = '';
+                DATA.act7_questions.forEach((q, i) => {
+                    container.innerHTML += `<div><label><input type="checkbox" class="act7-cb" data-ok="${q.ok}"> ${q.t}</label></div>`;
+                });
+            }
+            checkAct7() {
+                const cbs = document.querySelectorAll('.act7-cb');
+                let allGood = true;
+                cbs.forEach(cb => {
+                    const isOk = cb.getAttribute('data-ok') === 'true';
+                    if((cb.checked && !isOk) || (!cb.checked && isOk)) allGood = false;
+                });
+                if(allGood) { this.addScore(true); this.addScore(true); } else { this.addScore(false); }
+                this.nextActivity();
+            }
+
+            // Act 8: Mapa Mental (Tap to select, Tap to drop - Mobile friendly)
+            renderAct8() {
+                const pool = document.getElementById('act8-pool');
+                pool.innerHTML = '';
+                DATA.act8_items.forEach(item => {
+                    pool.innerHTML += `<div class="draggable-item" id="${item.id}" onclick="app.selectItem('${item.id}', '${item.type}')">${item.text}</div>`;
+                });
+            }
+            selectItem(id, type) {
+                document.querySelectorAll('.draggable-item').forEach(el => el.classList.remove('selected'));
+                document.getElementById(id).classList.add('selected');
+                this.state.act8Selected = {id, type};
+            }
+            handleDrop(event, zoneType) {
+                if(!this.state.act8Selected) return;
+                const itemEl = document.getElementById(this.state.act8Selected.id);
+                // Mover elemento visualmente
+                document.getElementById(`zone-${zoneType}`).appendChild(itemEl);
+                itemEl.classList.remove('selected');
+                // Guardar donde cayó (usamos data attribute)
+                itemEl.setAttribute('data-zone', zoneType);
+                this.state.act8Selected = null;
+            }
+            checkAct8() {
+                let correctos = 0;
+                DATA.act8_items.forEach(item => {
+                    const el = document.getElementById(item.id);
+                    const zone = el.getAttribute('data-zone');
+                    if(zone === item.type) correctos++;
+                });
+                if(correctos === DATA.act8_items.length) {
+                    this.addScore(true); this.addScore(true);
+                } else { this.addScore(false); }
+                this.nextActivity();
+            }
+
+            // Act 9: Bingo
+            renderAct9() {
+                const grid = document.getElementById('act9-grid');
+                grid.innerHTML = '';
+                // Desordenar para cartón aleatorio
+                const shuffled = [...DATA.act9_bingo].sort(() => 0.5 - Math.random());
+                shuffled.forEach(term => {
+                    grid.innerHTML += `<div class="bingo-cell" onclick="app.toggleBingo(this)">${term}</div>`;
+                });
+            }
+            toggleBingo(el) {
+                el.classList.toggle('marked');
+                const marcados = document.querySelectorAll('.bingo-cell.marked').length;
+                document.getElementById('act9-score').innerText = marcados;
+                if(marcados >= 3) {
+                    document.getElementById('btn-act9-next').disabled = false;
+                } else {
+                    document.getElementById('btn-act9-next').disabled = true;
+                }
+            }
+            checkAct9() {
+                this.addScore(true, false); // Puntos participativos
+                this.nextActivity();
+            }
+
+            // Act 10: Reto Final
+            finishMission() {
+                // Evaluar reto final
+                let r1Score = 0;
+                document.querySelectorAll('.act10-r1').forEach(cb => {
+                    if(cb.checked && cb.value === "1") r1Score++;
+                    if(cb.checked && cb.value === "bad") r1Score--;
+                });
+                if(r1Score >= 2) this.addScore(true); else this.addScore(false);
+
+                const r2 = document.getElementById('act10-r2').value;
+                if(r2 === 'bkp') { this.addScore(true); this.addScore(true); } else { this.addScore(false); }
+
+                this.nextActivity(); // Va a resultados
+            }
+
+            // --- RESULTADOS FINALES ---
+            finishApp() {
+                this.stopTimer();
+                this.showScreen('results');
+                document.getElementById('main-header').classList.add('hidden');
+                
+                const s = this.state;
+                // Calculo de nota (Regla de 3 simple: correct / totalQuestions * 5.0)
+                // Se asume un total fijo base o dinamico calculado.
+                const divisor = s.totalQuestions > 0 ? s.totalQuestions : 1;
+                let rawScore = (s.correct / divisor) * 5.0;
+                if(rawScore > 5.0) rawScore = 5.0;
+                if(rawScore < 0) rawScore = 0;
+                
+                const percent = Math.round((s.correct / divisor) * 100);
+                
+                let status = "Deficiente"; let color = "var(--incorrect)";
+                if(percent >= 60 && percent <= 74) { status = "Aceptable"; color = "var(--warning)"; }
+                if(percent >= 75 && percent <= 89) { status = "Bueno"; color = "var(--secondary)"; }
+                if(percent >= 90) { status = "Excelente"; color = "var(--correct)"; initConfetti(); playSound('win');}
+
+                // UI
+                document.getElementById('res-name').innerText = `${s.name} - ${s.group}`;
+                document.getElementById('res-time').innerText = this.updateTimerDisplay();
+                document.getElementById('res-correct').innerText = s.correct;
+                document.getElementById('res-incorrect').innerText = s.incorrect;
+                document.getElementById('res-total').innerText = s.totalQuestions;
+                
+                document.getElementById('res-percent').innerText = `${percent}%`;
+                document.getElementById('res-chart').style.background = `conic-gradient(${color} ${percent}%, var(--gray-light) ${percent}% 100%)`;
+                
+                document.getElementById('res-note').innerText = `Nota: ${rawScore.toFixed(1)} / 5.0`;
+                const statEl = document.getElementById('res-status');
+                statEl.innerText = status; statEl.style.backgroundColor = color; statEl.style.color = "white";
+
+                // Preparar Certificado Oculto
+                document.getElementById('cert-name-display').innerText = s.name;
+                document.getElementById('cert-note').innerText = rawScore.toFixed(1);
+                document.getElementById('cert-percent').innerText = percent;
+                document.getElementById('cert-status').innerText = status;
+                document.getElementById('cert-time').innerText = this.updateTimerDisplay();
+                document.getElementById('cert-date').innerText = new Date().toLocaleDateString('es-ES');
+
+                // Guardar final
+                this.saveProgress();
+            }
+
+            sendWhatsApp() {
+                const s = this.state;
+                const divisor = s.totalQuestions > 0 ? s.totalQuestions : 1;
+                const note = ((s.correct / divisor) * 5.0).toFixed(1);
+                const percent = Math.round((s.correct / divisor) * 100);
+                
+                let status = "Deficiente";
+                if(percent >= 60) status = "Aceptable";
+                if(percent >= 75) status = "Bueno";
+                if(percent >= 90) status = "Excelente";
+
+                const msg = `---------------------------------
+Actividad Finalizada
+Estudiante:
+${s.name}
+
+Grupo:
+${s.group}
+
+Tiempo:
+${this.updateTimerDisplay()}
+
+Correctas:
+${s.correct}
+
+Incorrectas:
+${s.incorrect}
+
+Porcentaje:
+${percent}%
+
+Nota:
+${note}/5.0
+
+Estado:
+${status}
+
+Fecha:
+${new Date().toLocaleDateString('es-ES')}
+---------------------------------`;
+
+                const encodedMsg = encodeURIComponent(msg);
+                const url = `https://wa.me/573202641496?text=${encodedMsg}`;
+                window.open(url, '_blank');
+            }
+
+            printCertificate() {
+                window.print();
+            }
+
+            resetApp() {
+                if(confirm('¿Estás seguro de reiniciar todo el progreso?')) {
+                    localStorage.removeItem('mantSoftwareData');
+                    location.reload();
+                }
+            }
+        }
+
+        // Inicializar la aplicación cuando el DOM esté listo
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new App();
+        });
+    </script>
+</body>
+</html>
